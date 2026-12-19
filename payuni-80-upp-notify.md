@@ -1,6 +1,6 @@
 <!-- 本檔由 ShowDoc API 擷取，請勿手動編輯；更新方式見 Linear WPB-324 -->
 > 來源：https://docs.payuni.com.tw/web/#/7/80
-> 版本：Ver 1.0 ｜ 擷取日期：2026-08-12
+> 版本：Ver 1.0 ｜ 擷取日期：2026-12-19
 
 # <font color=5c3A93>整合式支付頁 UNiPaypage (UPP)</font>
 
@@ -52,5 +52,9 @@
 | 請參考 [UPP](https://docs.payuni.com.tw/web/#/7/34 "UPP") |
 
 | 優惠券 |
+| ----- |
+| 請參考 [UPP](https://docs.payuni.com.tw/web/#/7/34 "UPP") |
+
+| 分期趣<br>(PaymentType=13) |
 | ----- |
 | 請參考 [UPP](https://docs.payuni.com.tw/web/#/7/34 "UPP") |
