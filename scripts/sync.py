@@ -4,6 +4,7 @@
 Uses only the Python standard library. Re-runnable and deterministic:
 unchanged pages keep their existing capture date so a second run is a no-op.
 Pages that disappeared from the official catalog are listed and left on disk.
+Also rewrites the README.md table of contents between TOC markers.
 """
 
 from __future__ import annotations
@@ -26,6 +27,10 @@ ROOT = Path(__file__).resolve().parent.parent
 DATE_RE = re.compile(r"擷取日期：(\d{4}-\d{2}-\d{2})")
 FILE_RE = re.compile(r"^payuni-(\d+)-.+\.md$")
 TOC_RE = re.compile(r"\A\s*\[TOC\][ \t]*\n*")
+TOC_START = "<!-- TOC:START -->"
+TOC_END = "<!-- TOC:END -->"
+CHANGELOG_PAGE_ID = 25
+README_PATH = ROOT / "README.md"
 
 # Stable English short names. Existing repo files keep their original names.
 SLUGS = {
@@ -188,7 +193,7 @@ def walk_menu(node, path, out):
         walk_menu(cat, path + [name], out)
 
 
-def fetch_catalog():
+def fetch_menu():
     payload = post("/api/item/info", {"item_id": ITEM_ID})
     if payload.get("error_code") != 0:
         raise RuntimeError(
@@ -197,6 +202,12 @@ def fetch_catalog():
         )
     data = payload.get("data") or {}
     menu = data.get("menu") or {}
+    if not isinstance(menu, dict):
+        raise RuntimeError("item/info returned no menu")
+    return menu
+
+
+def flatten_catalog(menu):
     pages = []
     walk_menu(menu, [], pages)
     # de-dupe while preserving catalog order
@@ -210,6 +221,10 @@ def fetch_catalog():
     if not ordered:
         raise RuntimeError("catalog returned no pages")
     return ordered
+
+
+def fetch_catalog():
+    return flatten_catalog(fetch_menu())
 
 
 def fetch_page(page_id: int) -> dict:
@@ -288,9 +303,95 @@ def same_except_date(old_text: str, new_text_today: str, old_date: str | None) -
     return old_text == rebuilt
 
 
+def md_link_text(text: str) -> str:
+    return (text or "").replace("\\", "\\\\").replace("[", "\\[").replace("]", "\\]")
+
+
+def page_filename(page_id: int, local: dict) -> str | None:
+    path = local.get(page_id)
+    if path is not None and path.exists():
+        return path.name
+    slug = SLUGS.get(page_id)
+    if slug:
+        candidate = ROOT / f"payuni-{page_id}-{slug}.md"
+        if candidate.exists():
+            return candidate.name
+    matches = sorted(ROOT.glob(f"payuni-{page_id}-*.md"))
+    return matches[0].name if matches else None
+
+
+def find_catalog_page(menu, page_id: int):
+    found = []
+    walk_menu(menu, [], found)
+    for page in found:
+        if page["page_id"] == page_id:
+            return page
+    return None
+
+
+def render_menu_toc(node, local: dict, indent: int, skip_ids: set[int]) -> list[str]:
+    lines = []
+    pad = "  " * indent
+    if not isinstance(node, dict):
+        return lines
+    for page in node.get("pages") or []:
+        page_id = int(page["page_id"])
+        if page_id in skip_ids:
+            continue
+        filename = page_filename(page_id, local)
+        if not filename:
+            continue
+        title = page.get("page_title") or filename
+        lines.append(f"{pad}- [{md_link_text(title)}]({filename})")
+    for cat in node.get("catalogs") or []:
+        name = cat.get("cat_name") or "未命名分類"
+        child = render_menu_toc(cat, local, indent + 1, skip_ids)
+        if not child:
+            continue
+        lines.append(f"{pad}- **{name}**")
+        lines.extend(child)
+    return lines
+
+
+def render_toc(menu: dict, local: dict) -> str:
+    lines = ["## 目錄", ""]
+    changelog = find_catalog_page(menu, CHANGELOG_PAGE_ID)
+    changelog_file = page_filename(CHANGELOG_PAGE_ID, local)
+    if changelog and changelog_file:
+        title = changelog.get("page_title") or "修改記錄"
+        lines.append(f"**修改記錄：** [{md_link_text(title)}]({changelog_file})")
+        lines.append("")
+    skip_ids = {CHANGELOG_PAGE_ID} if changelog_file else set()
+    lines.extend(render_menu_toc(menu, local, 0, skip_ids))
+    return "\n".join(lines).rstrip() + "\n"
+
+
+def update_readme_toc(menu: dict, local: dict) -> bool:
+    toc_body = render_toc(menu, local)
+    block = f"{TOC_START}\n{toc_body}{TOC_END}"
+    if README_PATH.exists():
+        text = README_PATH.read_text(encoding="utf-8")
+    else:
+        text = "# payuni-api-docs\n"
+    if TOC_START in text and TOC_END in text:
+        pattern = re.compile(
+            re.escape(TOC_START) + r".*?" + re.escape(TOC_END),
+            re.DOTALL,
+        )
+        new_text = pattern.sub(lambda _: block, text, count=1)
+    else:
+        suffix = "" if text.endswith("\n") else "\n"
+        new_text = text + suffix + "\n" + block + "\n"
+    if new_text == text:
+        return False
+    README_PATH.write_text(new_text, encoding="utf-8")
+    return True
+
+
 def main() -> int:
     today = date.today().isoformat()
-    catalog = fetch_catalog()
+    menu = fetch_menu()
+    catalog = flatten_catalog(menu)
     local = existing_files()
     catalog_ids = {p["page_id"] for p in catalog}
 
@@ -359,6 +460,10 @@ def main() -> int:
     print(f"failed={len(failed)}")
     for page_id, err in failed:
         print(f"  failed {page_id} {err}")
+
+    local = existing_files()
+    toc_changed = update_readme_toc(menu, local)
+    print(f"readme_toc={'updated' if toc_changed else 'unchanged'}")
 
     return 1 if failed else 0
 
