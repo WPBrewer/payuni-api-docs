@@ -1,6 +1,6 @@
 <!-- 本檔由 ShowDoc API 擷取，請勿手動編輯；更新方式見 Linear WPB-324 -->
 > 來源：https://docs.payuni.com.tw/web/#/7/512
-> 版本：API Ver 3.0 / JS SDK Ver 2.0 ｜ 擷取日期：2026-08-12
+> 版本：API Ver 3.0 / JS SDK Ver 2.0 ｜ 擷取日期：2026-12-19
 
 # <font color=5c3A93>  免跳轉支付元件(UNi Embed) </font>
 
@@ -339,6 +339,17 @@ await payuniSDK.getTradeResult({ cardInst: 12 }); // 僅設定 12 期分期
 | cardInst | Number | 要使用的分期期數；需先透過 `getCardAcceptInfo()` 取得可分期期期數|預設為: 1，有開啟分期付款才有效 |
 | useDefault | Boolean | 使用記憶卡號交易，會忽略 `CardNo` 的輸入值| 預設為: false ，當已啟用記憶卡號時應設為 true |
 
+
+`getTradeResult()` 回傳格式說明：  
+
+|參數|說明|
+|---|---|
+|EncryptInfo | 加密後的訊息|
+|HashInfo | 加密後的訊息|
+|MerID | 商店 ID|
+|Status | 狀態|
+|Version | 版本|
+
 #### 2. 幕後交易
 - 取得信用卡綁定 TOKEN 結果後，使用`原交易TOKEN(SDK_TOKEN)`，進行幕後交易授權。
 - 3D 交易於`API3D`參數帶入值，進行3D網址導轉與交易授權，交易結果由`NotifyURL`返回。
@@ -365,7 +376,7 @@ await payuniSDK.getTradeResult({ cardInst: 12 }); // 僅設定 12 期分期
 | Timestamp | Y | int | 時間戳記 | 格式: time() |
 | ReturnURL | C | string | 前景通知網址<br>付款完成返回指定網址(Form Post)<br>若空值，付款後呈現 PAYUNi 付款結果頁<br>交易結果請以NotifyURL為主 | 格式: 完整網址 |
 | NotifyURL | C | string | 背景通知網址<br>將交易資料通知指定網址 | 格式: 完整網址<br>僅限80與443 port |
-| UsrMail | C | string | 消費者信箱 | 格式: 信箱格式<br>付款頁帶入付款人信箱<br>若未帶參數則空白 |
+| UsrMail | Y | string | 消費者信箱 | 格式: 信箱格式 |
 | ProdDesc | Y | string | 商品說明 | 長度限制: 550，若超出則系統將自動截斷移除<br> 格式: 可透過半形分號(;)帶入多個敘述 |
 | API3D | C | int | 指定3D | 1=指定3D<br>當商店信用卡3D設定為關閉3D時，可帶入此參數表示此筆交易指定使用3D交易 |
 | BuyerHash | C | string | 買方會員已綁定 Hash<br>交易時帶入買方 Hash 可完成買方驗證及交易綁定 | 註：買方 Hash 經由 UPP 交易使用 BuyerToken 綁定後取得 |
@@ -608,7 +619,7 @@ const options = {
 - 請開啟瀏覽器的開發者模式(F12)查看 Console Error
 
   - 當 SDK 接收參數與方法呼叫錯誤或提供錯誤或失效的 `SDK token`時會出現錯誤代碼
-  	- 錯誤代碼請參考：[錯誤代碼](https://docs.payuni.com.tw/web/#/29/385 "錯誤代碼")
+  	- 錯誤代碼請參考：[錯誤代碼](https://docs.payuni.com.tw/web/#/7/515 "錯誤代碼")
   - 未正確引用到 SDK, 請確認 script 網址是否正確
     - `Uncaught ReferenceError: UniPayment is not defined`
 <br>
@@ -616,7 +627,6 @@ const options = {
 <br>
 如需進一步支援或有任何問題，請聯繫 PAYUNi 技術支援團隊。
 © 2025 PAYUNi Co., Ltd. All rights reserved.
-
 
 
 

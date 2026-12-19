@@ -1,6 +1,6 @@
 <!-- 本檔由 ShowDoc API 擷取，請勿手動編輯；更新方式見 Linear WPB-324 -->
 > 來源：https://docs.payuni.com.tw/web/#/7/34
-> 版本：Ver 2.0 ｜ 擷取日期：2026-08-12
+> 版本：Ver 2.0 ｜ 擷取日期：2026-12-19
 
 # <font color=5c3A93>整合式支付頁 UNiPaypage (UPP)</font>
 
@@ -19,13 +19,14 @@
 
 | 支付項目 | 支援與說明 |
 | ----- | ----- |
-| 信用卡 | 支援卡別：Visa、MasterCard、JCB、銀聯<br> 一次付清：包含國內卡、國外卡<br>分期付款：包含3期、6期、9期、12期、18期、24期、30期 ([各銀行支援期數](https://www.payuni.com.tw/bank-info-inst "各銀行支援期數"))<br>Apple Pay：包含國內卡、國外卡(不支援銀聯)<br>Google Pay™：包含國內卡、國外卡(不支援銀聯)<br>Samsung Pay：包含國內卡、國外卡(不支援銀聯與JCB)<br>|
+| 信用卡 | 支援卡別：Visa、MasterCard、JCB、銀聯<br> 一次付清：包含國內卡、國外卡<br>分期付款：包含3期、6期、9期、12期、18期、24期、30期 ([各銀行支援期數](https://www.payuni.com.tw/bank-info-inst "各銀行支援期數"))<br>Apple Pay：包含國內卡、國外卡(不支援銀聯)<br>Google Pay™：包含國內卡、國外卡(不支援銀聯)<br>Samsung Pay：包含國內卡、國外卡(不支援銀聯與JCB)<br>Click to Pay：包含國內卡、國外卡(不支援銀聯與JCB)<br>|
 | 信用卡記憶卡號 | 可提供持卡人在付款時選擇是否記憶卡號，以利下次支付時於結帳頁面自動帶出卡號 |
 | 信用卡Token | 1.於首次交易時持卡人可與商店約定，進行信用卡Token交易，爾後商店只需使用該信用卡Token，即可以幕後方式進行該約定之授權交易<br>2.此功能可達到自訂排程，不定期不定額授權交易<br>3.需向PAYUNi平台申請審核開通且綁定IP<br>4.需申請信用卡Token功能([申請書下載](https://docs.payuni.com.tw/web/#/7/245 "申請書下載"))<br>5.後續信用卡Token交易請參考[信用卡幕後Token交易](https://docs.payuni.com.tw/web/#/7/522 "信用卡幕後Token交易")|
 | 超商代碼繳費 | 可持超商代碼至全台統一超商，使用多媒體事務機列印繳費單臨櫃付款 |
 | ATM轉帳 | 1.僅支援單繳帳號(一次性虛擬帳號) |
 | icash Pay | 1. 提供至icash Pay進行繳款。<br>2. 需透過PAYUNi平台申請審核開通帳號。 |
 | AFTEE先享後付 | 1. 提供至AFTEE進行繳款。<br>2. 需透過PAYUNi平台申請審核開通帳號。 |
+| 分期趣 | 1. 提供至分期趣進行繳款。<br>2. 需透過PAYUNi平台申請審核開通帳號。 |
 | LINE Pay | 1. 提供至LINE Pay進行繳款。<br>2. 需至LINE Pay平台申請取得ID與KEY。<br>3. 若有開啟i PASS MONEY 服務，可由消費者選擇後進行繳款。 |
 | 街口支付 | 1. 提供至街口支付進行繳款。<br>2. 需透過PAYUNi平台申請審核開通帳號。 |
 | 貨到付款 | 1. 提供至7-ELEVEN門市進行取貨付款。<br>2. 需透過PAYUNi平台申請物流審核開通帳號。 |
@@ -113,6 +114,16 @@
 
 <img src="https://i.imgur.com/DbhTA1o.png">
 
+-------------------------------------------
+##### 分期趣交易流程
+- 建立訂單後至分期趣平台進行審核，審核通過訂單即可核准。
+- 付款人(消費者)當下不需繳費，商家向分期趣請款或商品出貨後，會收到分期趣繳費通知，消費者則可登入分期趣平台確認訂單狀態。
+- 付款人(消費者)使用繳費通知於超商・ATM進行繳款。
+
+
+<img src="https://cms.payuni.com.tw/docs/server/index.php?s=/api/attachment/visitFile&sign=2ed1e0545d049f1bb009f8ff6501022c">
+
+
 
 -------------------------------------------
 ##### 請求 URL
@@ -139,6 +150,9 @@
 
 ##### 測試區ATM轉帳、超商代碼繳費付款完成測試
 - 如欲測試付款完成結果，可登入測試區於交易動態明細點選「模擬繳費」按鈕。
+
+##### 測試區分期趣核准完成測試
+- 如欲測試核准完成結果，可登入測試區於交易動態明細點選「模擬核准」按鈕。
 
 ##### 測試區 DeepLinkURL 測試注意事項：
 
@@ -185,6 +199,10 @@
 | ApplePay | C | int | Apple Pay | 1=啟用<br>非必填<br>未帶任何指定支付工具參數，則依平台商店預設值 |
 | GooglePay | C | int | Google Pay™ | 1=啟用<br>非必填<br>未帶任何指定支付工具參數，則依平台商店預設值 |
 | SamsungPay | C | int | Samsung Pay | 1=啟用<br>非必填<br>未帶任何指定支付工具參數，則依平台商店預設值 |
+| ClickToPay | C | int | Click to Pay | 1=啟用<br>非必填<br>未帶任何指定支付工具參數，則依平台商店預設值 |
+| GoGoPay  | C | int | 分期趣  | 1=啟用<br>非必填<br>未帶任何指定支付工具參數，則依平台商店預設值 |
+| ProjectCode   | Y,C | int | 分期趣-手續費負擔方式 |若啟用GoGoPay，此項為必填內容值<br>1=手續費由商店負擔, <br> 2=手續費由商店與消費者分擔 ,<br> 3=手續費由消費者負擔100%  |
+| GoGoPayInst   | Y,C | string| 分期趣-分期期數 |若啟用GoGoPay，此項為必填內容值<br>2.可設定多組期數，格式範例：1,3,6,9,12,18,24,30.36.48 <br> 注意：若ProjectCode設定為3(消費者全額負擔)，則可用期數由系統上游端設定為準，此處傳入之參數將無效  |
 | API3D | C | int | 指定3D | 1=指定3D<br>當商店信用卡3D設定為關閉3D時，可帶入此參數表示此筆交易指定使用3D交易 |
 | Union3D | C | int | 指定銀聯Unionpay | 1=指定銀聯Unionpay<br>若銀聯卡設定為Expresspay時，帶入此參數則表示此筆交易指定使用Unionpay |
 | Ship | C | int | 貨到付款 | 1=貨到付款<br>非必填<br>不啟用則不帶入該參數<br>使用方式請參考備註說明 |
@@ -279,13 +297,13 @@
 | 參數<br>(EncryptInfo) | 說明 | 備註 |
 | ----- | ----- | ----- |
 | Status | 狀態代碼 | SUCCESS=成功<br>UNKNOWN=等待授權結果逾期<br>UNAPPROVED=訂單待確認，買家會員資格審查中<br> 若失敗請參考[錯誤代碼](https://docs.payuni.com.tw/web/#/7/44 "錯誤代碼") |
-| Message | 狀態說明 | 授權成功=信用卡授權成功<br>(CVS)建立成功=超商代碼取號成功<br>(ATM)建立成功=ATM轉帳取號成功<br>若失敗請參考[錯誤代碼](https://docs.payuni.com.tw/web/#/7/44 "錯誤代碼")<br/>UNKNOWN=系統忙碌中，尚未確認交易結果<br>當60秒無收到銀行回應會先回覆UNKNOWN，後續若有取得交易結果會Notify至NotifyURL，或建議可於15分鐘後發動交易查詢確認交易狀態 |
+| Message | 狀態說明 | 授權成功=信用卡授權成功<br>(CVS)建立成功=超商代碼取號成功<br>(ATM)建立成功=ATM轉帳取號成功<br>(GoGoPay)建立成功=分期趣訂單已建立,待消費者前往分期趣審核<br>若失敗請參考[錯誤代碼](https://docs.payuni.com.tw/web/#/7/44 "錯誤代碼")<br/>UNKNOWN=系統忙碌中，尚未確認交易結果<br>當60秒無收到銀行回應會先回覆UNKNOWN，後續若有取得交易結果會Notify至NotifyURL，或建議可於15分鐘後發動交易查詢確認交易狀態 |
 | MerID | 商店代號 | 　　|
 | MerTradeNo | 商店訂單編號 | 限制長度: 25<br> 格式: [A-Za-z0-9_-] |
 | TradeNo | UNi序號 | 　　|
 | TradeAmt | 訂單金額 | 　　|
 | TradeStatus | 訂單狀態 | 0=取號成功<br>1=已付款<br>2=付款失敗<br>3=付款取消<br>8=訂單待確認|
-| PaymentType | 支付工具 | 1=信用卡<br>2=ATM轉帳<br>3=代碼<br>5=貨到付款(超商取貨付款)<br>6=愛金卡 (ICash)<br>7=後支付 (Aftee)<br>9=LinePay<br>10=宅配到付<br>11=JKoPay |
+| PaymentType | 支付工具 | 1=信用卡<br>2=ATM轉帳<br>3=代碼<br>5=貨到付款(超商取貨付款)<br>6=愛金卡 (ICash)<br>7=後支付 (Aftee)<br>9=LinePay<br>10=宅配到付<br>11=JKoPay<br>13=GoGoPay |
 | Gateway | 交易標記 | 固定2=整合式支付頁 UNiPaypage (UPP) |
 | BuyerHash | 買方會員Token Hash | Token 專用返回參數。需在初次交易帶入 BuyerToken ，並由買方登入或註冊買方會員，完成交易後才會取得 |
 
@@ -302,7 +320,7 @@
 | AuthCode | 授權碼 | 　　|
 | AuthBank | 授權銀行(代碼) | 　　|
 | AuthBankName | 授權銀行(名稱) | 　　|
-| AuthType | 授權類型 | 1=一次<br>2=分期<br>4=Apple Pay<br>5=Google Pay<br>6=Samsung Pay<br>7=銀聯 |
+| AuthType | 授權類型 | 1=一次<br>2=分期<br>4=Apple Pay<br>5=Google Pay<br>6=Samsung Pay<br>7=銀聯<br>8=Click to Pay |
 | AuthDay | 授權日期 | 格式: YYYYMMDD |
 | AuthTime | 授權時間 | 格式: HHIISS |
 | CreditHash | 信用卡Token Hash | Token專用返回參數 <br>有 CreditToken 且授權成功才會壓碼 |
@@ -354,6 +372,7 @@
 | PayNo | LINEPay交易號碼  |  |
 | PayTime | 付款日期時間 | 格式: YYYY-MM-DD HH:II:SS|
 | MethodCode | 付款方式  | 付款方式包含：<br>BALANCE：LINE Pay 餘額<br>CREDIT_CARD：信用卡（含簽帳卡）<br>POINT：LINE POINTS ||
+
 | 宅配到付<br>(PaymentType=10) | 說明 | 備註 |
 | ----- | ----- | ----- |
 | TradeType | 宅配類別 | 固定1=正物流　|
@@ -369,7 +388,7 @@
 | ConsigneeAddress | 收件人地址 |  |
 | DeliveryTimeTag | 希望配達時段 | 01=13時前<br>02=14-18時<br>04=不指定 |
 | ProductTypeId | 商品類別代碼 | 0001=一般食品<br>0002=名特產/甜產<br>0003=酒/油/醋/醬<br>0004=穀物蔬果<br>0005=水產/肉品<br>0006=3C<br>0007=家電<br>0008=服飾配件<br>0009=生活用品<br>0010=美容彩妝<br>0011=保健食品<br>0012=醫療相關用品<br>0013=寵物用品飼料<br>0014=印刷品<br>0015=其他 |
-| ProdDesc | 商品名稱 |  | |
+| ProdDesc | 商品名稱 |使用黑貓不允許含有以下特殊字串：<br>文件、標單、明信片、郵簡、信函、資料、發票、訴訟文件、公文、身分證明文件、報名表、申請書、帳單、訂單、報價單、繳費單、通知單、保險單、文書  | |
 
 | 街口支付(JKoPay)<br>(PaymentType=11) | 說明 | 備註 |
 | ----- | ----- | ----- |
@@ -377,6 +396,17 @@
 | JKoStrCupAmt | 店家街口券折抵  |  |
 | JKoChannel | 支付工具  | account=儲值帳戶<br>bank=銀行帳戶<br>creditcard=信用卡 |
 | PayTime | 付款日期時間 | 格式: YYYY-MM-DD HH:II:SS |
+
+| 分期趣(GoGoPay)<br>(PaymentType=13) | 說明 | 備註 |
+| ----- | ----- | ----- |
+| ProjectCode | 分期趣-手續費負擔方式 |  |
+| GoGoPayInst | 分期期數  |  |
+| GoGoPayPeriodAmount| 分期趣每期金額  |  |
+| TotalAmountWithInterest| 分期趣付款金額  |1.此為消費者預計支付的總金額(含利息)<br>2.此參數提供商店參考使用，實際繳款金額由分期趣核准|
+| OrderExpirationTime| 訂單有效截止時間  |於指定時間內未完成分期審核核准，分期趣將主動取消訂單|
+| OrderCreateTime| 訂單建立時間  ||
+| OrderUrlToken | 訂單審核頁面  | 1.分期審核頁面網址。請商店端引導消費者至此URL進行身分申辦與審核<br>2.超過訂單有效截止時間，此網址將失效 |
+| StatusCode | 訂單狀態 |000：已建立訂單<br>200：核准<br>130：待客戶補件<br>901：分期趣取消訂單<br>902：審核未通過<br>903：特店取消訂單  |
 
 - 當該交易有使用優惠劵核銷
 將回傳以下參數：

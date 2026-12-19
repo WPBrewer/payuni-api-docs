@@ -1,6 +1,6 @@
 <!-- 本檔由 ShowDoc API 擷取，請勿手動編輯；更新方式見 Linear WPB-324 -->
 > 來源：https://docs.payuni.com.tw/web/#/7/291
-> 版本：Ver 1.0 ｜ 擷取日期：2026-08-12
+> 版本：Ver 1.0 ｜ 擷取日期：2026-12-19
 
 # <font color=5c3A93>超商物流貨態通知  NOTIFY</font>
 
@@ -28,6 +28,7 @@
 | LgsType  | String | 物流型態  | B2C=大宗寄倉<br>C2C=店到店 |
 | GoodsType  | Int | 寄件型態  | 1=常溫，2=冷凍  |
 | ShipType  | Int | 通路類別  | 1=SEVEN |
+| Odno  | String | 出貨單編號  |超商出貨單編號均為8碼，若要透過交貨便查詢系統，B2C為11碼、C2C為12碼  |
 | ShipStatus | Int | 物流貨態狀態碼 |  [詳閱物流貨態狀態碼](https://docs.payuni.com.tw/web/#/7/120 "詳閱物流貨態狀態碼")|
 | PickupStoreType  | Int |取貨門市類型  |物流貨態狀態碼81-門市關轉，會提供此參數區分關轉門市類型  1=取件門市 ，2=退件門市  僅在狀態碼為 81 時回傳，其他貨態不會包含此參數  |
 | ShipStatusDesc  | String | 貨態說明 |  |
